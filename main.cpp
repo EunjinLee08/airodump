@@ -252,13 +252,10 @@ static void process_packet(const uint8_t *packet, int length) {
         process_data(frame, frame_length);
 }
 
-static void print_table(const char *interface_name, time_t started) {
+static void print_table() {
     size_t i;
-    time_t now = time(NULL);
 
     printf("\033[2J\033[H");
-    printf("airodump  interface: %s  elapsed: %lds  APs: %zu\n\n",
-           interface_name, (long)(now - started), ap_count);
     printf(" BSSID              PWR  Beacons    #Data  CH  ENC   ESSID\n");
     printf(" -----------------------------------------------------------------------\n");
 
@@ -284,7 +281,6 @@ int main(int argc, char *argv[]) {
     pcap_t *handle;
     struct pcap_pkthdr *header;
     const unsigned char *packet;
-    time_t started;
     time_t last_print = 0;
     int result;
 
@@ -311,8 +307,6 @@ int main(int argc, char *argv[]) {
 
     signal(SIGINT, handle_signal);
     signal(SIGTERM, handle_signal);
-    started = time(NULL);
-
     while (running) {
         result = pcap_next_ex(handle, &header, &packet);
         if (result == 1)
@@ -327,7 +321,7 @@ int main(int argc, char *argv[]) {
 
         if (time(NULL) != last_print) {
             last_print = time(NULL);
-            print_table(argv[1], started);
+            print_table();
         }
     }
 
